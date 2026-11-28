@@ -1,0 +1,40 @@
+# flota-service + MySQL para desarrollo y para la prueba del pipeline
+# Local: docker compose up -d --build  (la imagen se compila desde el codigo)
+# En produccion se usa docker-stack.yml con Docker Swarm (ver docs/swarm.md)
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-root}
+      MYSQL_DATABASE: rl_flota
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  flota-service:
+    build: .
+    image: flota-service:local
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    ports:
+      - "8083:8083"
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/rl_flota?createDatabaseIfNotExist=true&serverTimezone=America/Santiago
+      DB_USER: root
+      DB_PASSWORD: ${DB_PASSWORD:-root}
+      JWT_SECRET: ${JWT_SECRET:-rutalimpia-secreto-super-largo-de-32-chars-minimo}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:-rl-internal-dev}
+      SEED_DATA: ${SEED_DATA:-always}
+      SWAGGER_ENABLED: ${SWAGGER_ENABLED:-true}
+      SPRING_JPA_SHOW_SQL: "false"
+
+volumes:
+  mysql-data:
