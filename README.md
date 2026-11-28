@@ -88,3 +88,13 @@ Hay que crear el environment `produccion` de GitHub (Settings > Environments) y 
 ## Tests
 
 `./mvnw verify` corre 27 pruebas sobre H2: validación de JWT, la API completa (roles, 401/403/404, creación, cambio de estado, borrado y endpoint interno) y los eventos hacia SQS. La Lambda tiene sus propias 6 pruebas (`./mvnw -f lambda-alertas/pom.xml verify`).
+
+## Despliegue en AWS (Learner Lab)
+
+| Qué | Valor |
+|---|---|
+| Cluster Docker Swarm | 2 nodos: manager `flota-service` (Elastic IP `18.210.159.237`) y worker `flota-service-worker` |
+| Servicio (routing mesh) | `http://18.210.159.237:8083` y `http://3.93.38.171:8083` |
+| API Gateway (HTTPS) | `https://lkyp5jtnw1.execute-api.us-east-1.amazonaws.com` |
+| Cola SQS | `rl-flota-eventos-prod` (DLQ: `rl-flota-eventos-dlq-prod`) |
+| Lambda | `rl-flota-eventos-prod-alertas` |
