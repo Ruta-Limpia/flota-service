@@ -4,6 +4,7 @@ import com.duoc.rutalimpia.flota.dto.CamionRequest;
 import com.duoc.rutalimpia.flota.dto.CamionResponse;
 import com.duoc.rutalimpia.flota.exception.RecursoNoEncontradoException;
 import com.duoc.rutalimpia.flota.exception.ReglaNegocioException;
+import com.duoc.rutalimpia.flota.evento.EventoFlota;
 import com.duoc.rutalimpia.flota.mapper.CamionMapper;
 import com.duoc.rutalimpia.flota.model.Camion;
 import com.duoc.rutalimpia.flota.model.enums.EstadoCamion;
@@ -11,6 +12,7 @@ import com.duoc.rutalimpia.flota.model.enums.TipoResiduo;
 import com.duoc.rutalimpia.flota.repository.CamionRepository;
 import com.duoc.rutalimpia.flota.service.CamionService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,6 +24,7 @@ public class CamionServiceImpl implements CamionService {
 
     private final CamionRepository repository;
     private final CamionMapper mapper;
+    private final ApplicationEventPublisher eventos;
 
     @Override
     @Transactional
@@ -71,8 +74,14 @@ public class CamionServiceImpl implements CamionService {
     @Transactional
     public CamionResponse cambiarEstado(Long id, EstadoCamion estado) {
         Camion camion = buscar(id);
+        EstadoCamion anterior = camion.getEstado();
         camion.setEstado(estado);
-        return mapper.toResponse(repository.save(camion));
+        Camion guardado = repository.save(camion);
+        // sale a la cola SQS despues de confirmar la transaccion (ver EventosListener)
+        if (anterior != estado) {
+            eventos.publishEvent(EventoFlota.estadoCambiado(guardado, anterior));
+        }
+        return mapper.toResponse(guardado);
     }
 
     @Override
