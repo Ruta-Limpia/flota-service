@@ -13,7 +13,7 @@ Segun las indicaciones de la EFT, se declara que herramientas de IA se usaron y 
 | Cola SQS, Lambda, API Gateway (`lambda-alertas/`) | Codigo base de la Lambda, `serverless.yml` y publicador SQS | Prueba e2e (`pruebas/e2e.sh`) y 6 + 27 pruebas automatizadas |
 | Tests y documentacion tecnica (`README`, `docs/`) | Generacion y redaccion de borradores | Borradores revisados por el estudiante |
 | Diagrama de arquitectura | Generado con un script (SVG/drawio) a partir de la arquitectura real | Contrastado por el estudiante con la arquitectura desplegada |
-| Guion y material de apoyo del video | Borrador de guion | El estudiante narra con sus propias palabras |
+| Guion y video | Borrador de guion y grabacion de las escenas de pantalla (terminal, consola AWS, GitHub Actions) con scripts del agente, sobre el codigo y la infraestructura reales | El estudiante narra con su propia voz y explica cada escena |
 
 ## Lo que NO se hizo con IA
 - Las **reflexiones individuales** (`reflexion-*.md`) las escribe cada estudiante sin apoyo de IA.
